@@ -5,30 +5,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/beziointeractive/morphable-desktop/releases">
-    <img alt="Version" src="https://img.shields.io/badge/version-26.1.0-0392FD?style=flat-square&labelColor=121212" />
-  </a>
-  <a href="https://github.com/beziointeractive/morphable-desktop/releases">
-    <img alt="Platforms" src="https://img.shields.io/badge/windows%20%7C%20macos%20%7C%20linux-0392FD?style=flat-square&labelColor=121212&label=platform" />
-  </a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0">
-    <img alt="Licence: GPL v3" src="https://img.shields.io/badge/licence-GPLv3-0392FD?style=flat-square&labelColor=121212&logo=gnu&logoColor=white" />
-  </a>
-  <a href="https://github.com/beziointeractive/morphable-desktop/actions/workflows/audit.yml">
-    <img alt="Audit" src="https://img.shields.io/github/actions/workflow/status/beziointeractive/morphable-desktop/audit.yml?style=flat-square&labelColor=121212&color=0392FD&logo=githubactions&logoColor=white&label=audit" />
-  </a>
-  <a href="#quick-start">
-    <img alt="Tests" src="https://img.shields.io/badge/tests-2000+%20passing-0392FD?style=flat-square&labelColor=121212&logo=vitest&logoColor=white" />
-  </a>
-  <a href="#tech-stack">
-    <img alt="Built with Tauri" src="https://img.shields.io/badge/tauri-2-0392FD?style=flat-square&labelColor=121212&logo=tauri&logoColor=white" />
-  </a>
+  <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Version" src="https://img.shields.io/badge/Version-26.1.0-161616?style=flat&logo=semver&logoColor=0392FD&labelColor=000000" /></a>
+  <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Download for Windows, macOS or Linux" src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux-161616?style=flat&logo=desktop-download&logoColor=0392FD&labelColor=000000" /></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0"><img alt="Licence GPLv3" src="https://img.shields.io/badge/Licence-GPLv3-161616?style=flat&logo=gnu&logoColor=0392FD&labelColor=000000" /></a>
+  <a href="https://github.com/beziointeractive/morphable-desktop/actions/workflows/audit.yml"><img alt="Audit Status" src="https://img.shields.io/github/actions/workflow/status/beziointeractive/morphable-desktop/audit.yml?style=flat&logo=githubactions&logoColor=0392FD&label=Audit&labelColor=000000&color=161616" /></a>
+  <a href="#quick-start"><img alt="Tests" src="https://img.shields.io/badge/Tests-2000%2B%20passing-161616?style=flat&logo=vitest&logoColor=0392FD&labelColor=000000" /></a>
+  <a href="#tech-stack"><img alt="Built with Tauri 2" src="https://img.shields.io/badge/Built%20with-Tauri%202-161616?style=flat&logo=tauri&logoColor=0392FD&labelColor=000000" /></a>
 </p>
 
 <div align="center">
   <strong>
-  <h2>Simple motion made free for Everyone, Everything</h2><br />
-  <a href="https://github.com/beziointeractive/morphable-desktop">Morphable</a> is an open-source alternative to motion design tools.<br />
+  <h2>Simple motion made free for Everyone, Everything</h2><br /><br />
   <img src="assets/ui.png" alt="Morphable editor" width="100%" />
   <br />
   </strong>
@@ -133,13 +120,13 @@ Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md). Security 
 
 Morphable is an offline desktop application. There is no account and no server.
 
-Everything — decoding, rendering, encoding — happens on your hardware. Nothing you import or export is uploaded anywhere. There is no telemetry and no analytics. The one outbound request is an optional update check.
+Everything from decoding, rendering and encoding happens on your hardware. Nothing you import or export is uploaded anywhere, there is no telemetry and no analytics. The one outbound request is an optional update check.
 
 Projects point at your media by path instead of copying it, and the path is stored relative to the project wherever possible. Move a project folder and it still works. Share one and it does not carry your directory structure along with it.
 
 ## Free and Pro
 
-The community edition is free under the GPL and stays that way. That is a licence, not a promise.
+The community edition is free under the GPL and stays that way.
 
 Morphable Pro is a perpetual licence for one major version, not a subscription. Stop buying and you keep the version you bought, along with everything you made with it. Each release's Pro features are staged to move into the community edition later, so what Pro buys is early access rather than permanent exclusivity.
 
