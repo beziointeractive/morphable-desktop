@@ -5,12 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Version" src="https://img.shields.io/badge/Version-26.1.0-161616?style=flat&logo=semver&logoColor=0392FD&labelColor=000000" /></a>
-  <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Download for Windows, macOS or Linux" src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux-161616?style=flat&logo=desktop-download&logoColor=0392FD&labelColor=000000" /></a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0"><img alt="Licence GPLv3" src="https://img.shields.io/badge/Licence-GPLv3-161616?style=flat&logo=gnu&logoColor=0392FD&labelColor=000000" /></a>
-  <a href="https://github.com/beziointeractive/morphable-desktop/actions/workflows/audit.yml"><img alt="Audit Status" src="https://img.shields.io/github/actions/workflow/status/beziointeractive/morphable-desktop/audit.yml?style=flat&logo=githubactions&logoColor=0392FD&label=Audit&labelColor=000000&color=161616" /></a>
-  <a href="#quick-start"><img alt="Tests" src="https://img.shields.io/badge/Tests-2000%2B%20passing-161616?style=flat&logo=vitest&logoColor=0392FD&labelColor=000000" /></a>
-  <a href="#tech-stack"><img alt="Built with Tauri 2" src="https://img.shields.io/badge/Built%20with-Tauri%202-161616?style=flat&logo=tauri&logoColor=0392FD&labelColor=000000" /></a>
+  <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Version" src="https://img.shields.io/badge/Version-26.1.0-161616?style=flat&labelColor=0392FD" /></a>
+  <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Download for Windows, macOS or Linux" src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux-161616?style=flat&labelColor=0392FD" /></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0"><img alt="Licence GPLv3" src="https://img.shields.io/badge/Licence-GPLv3-161616?style=flat&labelColor=0392FD" /></a>
+  <a href="https://github.com/beziointeractive/morphable-desktop/actions/workflows/audit.yml"><img alt="Audit Status" src="https://img.shields.io/github/actions/workflow/status/beziointeractive/morphable-desktop/audit.yml?style=flat&label=Audit&labelColor=0392FD&color=161616" /></a>
+  <a href="#quick-start"><img alt="Tests" src="https://img.shields.io/badge/Tests-2000%2B%20passing-161616?style=flat&labelColor=0392FD" /></a>
+  <a href="#tech-stack"><img alt="Built with Tauri 2" src="https://img.shields.io/badge/Built%20with-Tauri%202-161616?style=flat&labelColor=0392FD" /></a>
 </p>
 
 <div align="center">
