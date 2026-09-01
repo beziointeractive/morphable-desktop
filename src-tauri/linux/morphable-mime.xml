@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Shared MIME type registration for the Morphable project format.
+
+  Installed to /usr/share/mime/packages/ by the Debian package. The desktop
+  environment reads it to map the .mrp extension and the file's leading bytes to
+  the application declared in morphable.desktop.
+
+  The magic block matches the container header written by projectFormat.ts.
+  Matching on content as well as extension means a project renamed without its
+  extension is still recognised, and it is why the container carries a magic
+  header at all rather than being bare Base64.
+-->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.morphable.project">
+    <comment>Morphable project</comment>
+    <comment xml:lang="en">Morphable project</comment>
+    <glob pattern="*.mrp"/>
+    <magic priority="60">
+      <match type="string" value="MRPK" offset="0"/>
+    </magic>
+    <!--
+      Freedesktop resolves a document icon by the MIME type with the separators
+      replaced by hyphens, so this name must match the PNG filenames installed
+      into the hicolor mimetypes directory. Naming the application's own icon
+      here instead would show a project file as if it were the application.
+
+      The generic icon is the fallback the desktop uses when no themed icon of
+      that name is installed.
+    -->
+    <icon name="application-vnd.morphable.project"/>
+    <generic-icon name="video-x-generic"/>
+  </mime-type>
+</mime-info>

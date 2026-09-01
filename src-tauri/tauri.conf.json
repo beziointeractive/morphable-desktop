@@ -1,0 +1,135 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeDevCommand": "yarn dev",
+    "beforeBuildCommand": "yarn build",
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420"
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "dmg",
+      "app",
+      "deb",
+      "appimage"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["mrp"],
+        "name": "Morphable Project",
+        "description": "Morphable Animation Project",
+        "mimeType": "application/vnd.morphable.project",
+        "role": "Editor"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "libayatana-appindicator3-1",
+          "librsvg2-2"
+        ],
+        "desktopTemplate": "linux/morphable.desktop",
+        "files": {
+          "/usr/share/mime/packages/morphable.xml": "linux/morphable-mime.xml",
+          "/usr/share/icons/hicolor/32x32/mimetypes/application-vnd.morphable.project.png": "linux/document-32.png",
+          "/usr/share/icons/hicolor/128x128/mimetypes/application-vnd.morphable.project.png": "linux/document-128.png"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "externalBin": [
+      "bin/ffmpeg"
+    ],
+    "resources": [
+      "icons/document.ico",
+      "../THIRD_PARTY_NOTICES.md",
+      "../LICENSE"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "nsis/hooks.nsh"
+      }
+    },
+    "macOS": {
+      "frameworks": [],
+      "minimumSystemVersion": "10.13.0",
+      "signingIdentity": null,
+      "entitlements": null,
+      "dmg": {
+        "windowPosition": {
+          "x": 400,
+          "y": 100
+        },
+        "windowSize": {
+          "width": 500,
+          "height": 300
+        },
+        "appPosition": {
+          "x": 130,
+          "y": 150
+        },
+        "applicationFolderPosition": {
+          "x": 360,
+          "y": 150
+        }
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "productName": "Morphable",
+  "mainBinaryName": "Morphable",
+  "version": "26.1.0",
+  "identifier": "video.morphable.community",
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDcwMzkxNEYzNkE1RDgzNzAKUldSd2cxMXE4eFE1Y0kwdWtXQ05rN3RmNkxRVjZaVUFrL3R3OU8zSGxhN0FjMHNMV2Y0cW9BVVgK",
+      "endpoints": [
+        "https://github.com/beziointeractive/morphable-desktop/releases/latest/download/latest.json"
+      ]
+    }
+  },
+  "app": {
+    "security": {
+      "assetProtocol": {
+        "scope": [
+          "$APPDATA/easing/cache/**"
+        ],
+        "enable": true
+      },
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost https://asset.localhost data: blob:; media-src 'self' asset: http://asset.localhost https://asset.localhost data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://asset.localhost blob: data:; object-src 'none'; base-uri 'none'; frame-src 'none'; worker-src 'self' blob:; form-action 'none'; frame-ancestors 'none'"
+    },
+    "windows": [
+      {
+        "fullscreen": false,
+        "resizable": true,
+        "title": "Morphable - Launcher",
+        "width": 1024,
+        "height": 650,
+        "minWidth": 1024,
+        "minHeight": 650,
+        "maximized": false,
+        "label": "launcher",
+        "url": "index.html",
+        "visible": false,
+        "center": true,
+        "decorations": false,
+        "hiddenTitle": true,
+        "titleBarStyle": "Overlay"
+      }
+    ]
+  }
+}

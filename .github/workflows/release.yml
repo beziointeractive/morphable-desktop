@@ -1,0 +1,206 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  # A tag is not a branch, so nothing in `audit.yml` runs for one. Without this
+  # job a release built and published whatever the tag pointed at, tested or
+  # not — every gate in the repository applied to `main` and none of them to
+  # the artefact anyone actually installs.
+  #
+  # One platform, because the three build jobs below already prove the tree
+  # compiles on all three, and `audit.yml` runs the Rust tests on Windows for
+  # every push to `main` — which is where a release tag is cut from.
+  verify:
+    name: Gate the tag
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'yarn'
+
+      - name: Setup Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux Dependencies
+        # Tauri v2 links against the webkit2gtk 4.1 API on every Ubuntu this
+        # matrix uses; the 4.0 packages this step once installed were the v1
+        # dependency set.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: Install Frontend Dependencies
+        run: yarn install --frozen-lockfile
+
+      # Audits whatever sidecars the install just placed against the pinned
+      # digests in scripts/ffmpeg-provenance.json. A drift — or a target still
+      # without a digest — fails the tag here rather than shipping unverified.
+      - name: Verify FFmpeg Sidecar Provenance
+        run: node scripts/setup-ffmpeg.js --verify
+
+      - name: Type check the application
+        run: npx tsc --noEmit
+
+      - name: Type check the build configuration
+        run: npx tsc --noEmit -p tsconfig.node.json
+
+      - name: Run test suite
+        run: npx vitest run
+
+      - name: Native layer tests
+        working-directory: src-tauri
+        run: cargo test
+
+  publish-release:
+    needs: verify
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # One native runner per (platform, architecture), so every artefact
+          # is built on the machine architecture it ships for — the failure
+          # this matrix exists to avoid was a sidecar named after the wrong
+          # machine. fail-fast stays off so one broken arch cannot hide the
+          # others; the first run of a new arch is watched, not trusted.
+          #
+          # Built alone, macos-latest is arm64 only, so Intel machines were
+          # told there was no update and could never leave the version they
+          # were installed with. Both Apple architectures build for real now,
+          # and the universal artefact is gone with the special case that
+          # produced it.
+          - platform: macos-13
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            args: --target x86_64-unknown-linux-gnu
+          # Tauri's AppImage tooling cannot cross-compile ARM, but on a native
+          # arm64 runner it bundles AppImage, deb and rpm like any other build.
+          - platform: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            args: --target aarch64-unknown-linux-gnu
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            args: --target x86_64-pc-windows-msvc
+          - platform: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            args: --target aarch64-pc-windows-msvc
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'yarn'
+
+      - name: Setup Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux Dependencies
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils
+
+      # Frozen, so a dependency the lockfile does not cover fails the release
+      # rather than resolving to whatever is newest on the day. The gate above
+      # installs from the same lockfile, so what was tested is what ships.
+      - name: Install Frontend Dependencies
+        run: yarn install --frozen-lockfile
+
+      # Verifies the sidecar against the digest pinned for this exact target in
+      # scripts/ffmpeg-provenance.json — CI-strict, so a target whose digest
+      # has not been collected (or has drifted) stops the release here instead
+      # of shipping an unverified binary. Run the ffmpeg-digests workflow first.
+      - name: Setup FFmpeg Sidecar for Target Architecture
+        run: node scripts/setup-ffmpeg.js ${{ matrix.target != '' && format('--target {0}', matrix.target) || '' }}
+
+      - name: Extract Release Notes from JSON
+        id: extract-notes
+        shell: bash
+        run: |
+          # Strip the 'v' from the GitHub tag (e.g., v26.1.0 -> 26.1.0)
+          VERSION="${{ github.ref_name }}"
+          VERSION="${VERSION#v}"
+
+          # Parse the JSON and format it into Markdown
+          NOTES=$(jq -r --arg ver "$VERSION" '
+            .[] | select(.version == $ver) |
+            (if ((.features // []) | length) > 0 then "### ✨ New Features\n" + (.features | map("- " + .) | join("\n")) + "\n\n" else "" end) +
+            (if ((.improvements // []) | length) > 0 then "### ⚡ Improvements\n" + (.improvements | map("- " + .) | join("\n")) + "\n\n" else "" end) +
+            (if ((.fixes // []) | length) > 0 then "### 🐛 Bug Fixes\n" + (.fixes | map("- " + .) | join("\n")) + "\n" else "" end)
+          ' changelog.json)
+
+          # Fallback text if the version is missing or has no list items
+          if [ -z "$NOTES" ] || [ "$NOTES" == "null" ]; then
+            NOTES="Automated cross-platform build for Morphable Desktop $VERSION."
+          fi
+
+          # Safely write the multiline markdown string to GitHub Outputs
+          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+          echo "notes<<$EOF" >> $GITHUB_OUTPUT
+          echo "$NOTES" >> $GITHUB_OUTPUT
+          echo "$EOF" >> $GITHUB_OUTPUT
+
+      - name: Build and Release Tauri App
+        uses: tauri-apps/tauri-action@action-v0.6.2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          # The signing key carries no passphrase, and the signer asks for one
+          # regardless. Locally that is a prompt you press Enter through; on a
+          # runner there is no terminal to answer it, so the build stalls at the
+          # prompt and the release ships unsigned or not at all. Declaring it
+          # empty answers the question before it is asked.
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          projectPath: '.'
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Morphable Desktop ${{ github.ref_name }}'
+          releaseBody: ${{ steps.extract-notes.outputs.notes }}
+          args: ${{ matrix.args }}
+          # Drafted on purpose. The updater endpoint is
+          # `releases/latest/download/latest.json`, and GitHub does not serve a
+          # draft from that path — so nothing is offered to an installed copy
+          # until the draft is reviewed and published by hand. That review is
+          # the point: the tag builds the artefacts, a person decides whether
+          # they go out.
+          #
+          # `/latest/` also excludes prereleases, so a tag carrying a `-` is
+          # deliberately marked as one: those builds are not offered to the
+          # general channel, which is what a prerelease tag means.
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

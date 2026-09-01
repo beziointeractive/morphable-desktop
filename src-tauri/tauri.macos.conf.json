@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "fileAssociations": [
+      {
+        "ext": ["mrp"],
+        "name": "Morphable Project",
+        "description": "Morphable Animation Project",
+        "mimeType": "application/vnd.morphable.project",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "video.morphable.project",
+          "conformsTo": ["public.data"]
+        }
+      }
+    ]
+  }
+}

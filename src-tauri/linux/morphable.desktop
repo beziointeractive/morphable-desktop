@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name={{product_name}}
+Comment=Open-source vector motion graphics editor
+Exec={{exec}} {{exec_arg}}
+Icon={{icon}}
+Terminal=false
+Categories={{categories}}
+{{#if comment}}
+Comment={{comment}}
+{{/if}}
+{{#if mime_type}}
+MimeType={{mime_type}};application/vnd.morphable.project;
+{{else}}
+MimeType=application/vnd.morphable.project;
+{{/if}}
+Keywords=animation;motion;graphics;video;vector;
+StartupWMClass={{product_name}}

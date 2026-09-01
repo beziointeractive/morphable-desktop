@@ -1,0 +1,82 @@
+name: FFmpeg Sidecar Digests
+
+# Collects the real SHA-256 of the FFmpeg sidecar for every release target.
+# Each sidecar comes from the archive pinned in scripts/ffmpeg-provenance.json
+# for its target, and that archive contains the target's own binary — so a
+# digest is host-independent and could be computed anywhere. The jobs still run
+# on native runners of each architecture so the pinned fetch path is exercised
+# exactly the way a release build will run it, and so a digest is never
+# recorded that a real build has not produced. Dispatch this after pointing a
+# target at new archives, then commit the digests it prints into
+# scripts/ffmpeg-provenance.json. Only then does the release pipeline's
+# strict verification have something to check against.
+#
+# The whole workflow runs with FFMPEG_ALLOW_UNPINNED=1 because its purpose is
+# to bootstrap entries that are still unpinned — the one context where an
+# unverified install is allowed. Bumping a target to new archives sets its
+# sha256 back to 'pinned' first, dispatches this, and commits the digests it
+# prints; CI elsewhere refuses an unpinned entry, so the flow ends in a
+# fully pinned manifest.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  digest:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-13
+            target: x86_64-apple-darwin
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - platform: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+          - platform: windows-11-arm
+            target: aarch64-pc-windows-msvc
+
+    runs-on: ${{ matrix.platform }}
+    env:
+      FFMPEG_ALLOW_UNPINNED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: yarn
+
+      # Installs dependencies and, through postinstall, runs setup-ffmpeg.js
+      # with TARGET_TRIPLE pinned to the matrix target — so the sidecar placed
+      # is the one this job is meant to hash, not merely the host's.
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+        env:
+          TARGET_TRIPLE: ${{ matrix.target }}
+
+      - name: Compute digest
+        shell: bash
+        run: |
+          case "${{ matrix.target }}" in
+            *windows*) ext=".exe" ;;
+            *) ext="" ;;
+          esac
+          sidecar="src-tauri/bin/ffmpeg-${{ matrix.target }}${ext}"
+          if [ ! -f "$sidecar" ]; then
+            echo "::error::Sidecar was not placed: $sidecar"
+            exit 1
+          fi
+          digest=$(sha256sum "$sidecar" | cut -d' ' -f1)
+          {
+            echo "### \`${{ matrix.target }}\`"
+            echo '```'
+            echo "$digest"
+            echo '```'
+            echo "File: \`$sidecar\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ matrix.target }} = $digest"

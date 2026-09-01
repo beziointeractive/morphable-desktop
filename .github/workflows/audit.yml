@@ -1,0 +1,138 @@
+name: Security audit
+
+# Dependency advisories are published after a dependency has already been
+# merged, so a scan that runs only on change would never surface most of them.
+# The scheduled run is the one that matters; the pull-request run keeps a newly
+# introduced vulnerable package from landing in the first place.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  javascript-audit:
+    name: yarn audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Yarn, not npm. The release builds from `yarn.lock`, so an npm-resolved
+      # graph would audit a set of versions that is never shipped. `yarn audit`
+      # reads the lockfile directly and needs no install.
+      #
+      # Its exit code is a bitmask of the severities it found, so a plain
+      # non-zero cannot distinguish a low advisory from a critical one: 8 is
+      # high and 16 is critical. Failing on those two keeps the gate credible
+      # rather than routinely overridden, which is what `--audit-level=high`
+      # used to say.
+      - name: Audit production dependencies
+        run: |
+          yarn audit --level high --groups dependencies || audit=$?
+          if [ $(( ${audit:-0} & 24 )) -ne 0 ]; then
+            echo "::error::High or critical advisories found in production dependencies"
+            exit 1
+          fi
+
+      - name: Report all advisories
+        if: always()
+        run: yarn audit || true
+
+  rust-audit:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo-audit
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-${{ runner.os }}
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked || true
+
+      - name: Audit against the RustSec advisory database
+        working-directory: src-tauri
+        run: cargo audit
+
+  native-tests:
+    name: Native layer tests (${{ matrix.platform }})
+    # All three, because `main.rs` decides real behaviour by platform and a job
+    # that does not compile a branch cannot test it. Roughly a third of the file
+    # — the whole file association and registry block — is behind
+    # `#[cfg(target_os = "windows")]`, so a Linux-only job never sees it. macOS
+    # is here because it is a release target that answers differently from both
+    # of the others: it folds file-name case the way Windows does, and takes the
+    # POSIX branch everywhere else, so it is the one platform where a
+    # `cfg!(windows)` standing in for "the filesystem folds case" is wrong.
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux webview dependencies
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.0-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Run security boundary tests
+        working-directory: src-tauri
+        run: cargo test
+
+  frontend-tests:
+    name: Engine and library tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      # `--frozen-lockfile` so a `package.json` the lockfile does not cover
+      # fails here rather than resolving silently to whatever is newest — the
+      # release installs from this same lockfile, and the two must agree.
+      #
+      # Install scripts are allowed to run, unlike the audit above: `postinstall`
+      # places the FFmpeg sidecar, and skipping it tested a tree the release
+      # never builds.
+      - name: Install dependencies from lockfile
+        run: yarn install --frozen-lockfile
+
+      - name: Type check the application
+        run: npx tsc --noEmit
+
+      # The build configs are TypeScript too, and belong to no project the line
+      # above covers. Two invocations rather than `tsc -b`, which would emit
+      # build artefacts into the tree.
+      - name: Type check the build configuration
+        run: npx tsc --noEmit -p tsconfig.node.json
+
+      - name: Run test suite
+        run: npx vitest run
+
+      # The bundle has five entry points, and nothing else in CI ever asks
+      # Rollup to resolve them. A renamed or deleted HTML entry, or an import
+      # that only fails under production bundling, reached the release build
+      # first without this.
+      - name: Build the bundle
+        run: npx vite build

@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Cryptographic provenance and checksum manifest for Morphable FFmpeg sidecar binaries. Every target declares a fetchUrl pointing at an immutable GPL archive (pinned dated release — never a moving 'latest' URL) plus archiveSha256, the digest of that archive as published by the upstream builder, which the binary's sha256 is derived from. Windows and Linux sidecars come from BtbN/FFmpeg-Builds GPL static builds; macOS sidecars come from ffmpeg.martin-riedl.de signed release builds. A sha256 of 'pinned' is an unpinned entry: CI setup refuses it (run the ffmpeg-digests workflow for that architecture and commit the digest it prints), local installs warn and mark the provenance record verified=false.",
+  "version": "9.0.1",
+  "license": "GPL-3.0-or-later",
+  "targets": {
+    "x86_64-pc-windows-msvc": {
+      "filename": "ffmpeg-x86_64-pc-windows-msvc.exe",
+      "sha256": "daeea959fd6a400eec29bf1ede560962e92546ec31fe5f60ccdc076a4c3db3fa",
+      "upstream": "https://github.com/BtbN/FFmpeg-Builds",
+      "fetchUrl": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-31-13-27/ffmpeg-n9.0.1-11-ge47273f4d9-win64-gpl-9.0.zip",
+      "archiveSha256": "ec9db2cda1f5894ab95446076ad8bf49379db4b53c02e778ad3b49adf91fec83",
+      "ffmpegVersion": "n9.0.1-11-ge47273f4d9",
+      "license": "GPL-3.0-or-later",
+      "executable": true
+    },
+    "aarch64-pc-windows-msvc": {
+      "filename": "ffmpeg-aarch64-pc-windows-msvc.exe",
+      "sha256": "a169b9d26b2380be66211022525c9ac16affc923ba05b561024e57c5ed4281f9",
+      "upstream": "https://github.com/BtbN/FFmpeg-Builds",
+      "fetchUrl": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-31-13-27/ffmpeg-n9.0.1-11-ge47273f4d9-winarm64-gpl-9.0.zip",
+      "archiveSha256": "7e6142ae4d04b35123eba48d91bb2c559ef43b49a6b3857f7324bbcf7266d18b",
+      "ffmpegVersion": "n9.0.1-11-ge47273f4d9",
+      "license": "GPL-3.0-or-later",
+      "executable": true
+    },
+    "x86_64-apple-darwin": {
+      "filename": "ffmpeg-x86_64-apple-darwin",
+      "sha256": "56f4a0478fff60fa549ab7aa03759d7ab116dadcdf63dba4d466ebfba1280b2f",
+      "upstream": "https://ffmpeg.martin-riedl.de/",
+      "fetchUrl": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1787081194_9.0.1/ffmpeg.zip",
+      "archiveSha256": "5bdead62ff504ab9b447cc72b212c4fb481e3f7de5877d427a51bee8136dda40",
+      "ffmpegVersion": "9.0.1",
+      "license": "GPL-3.0-or-later",
+      "executable": true
+    },
+    "aarch64-apple-darwin": {
+      "filename": "ffmpeg-aarch64-apple-darwin",
+      "sha256": "393e4c395020a1cb7cbd77fbe00599ce69d1c6466fee0dbd59d13f86a81a1611",
+      "upstream": "https://ffmpeg.martin-riedl.de/",
+      "fetchUrl": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1787073674_9.0.1/ffmpeg.zip",
+      "archiveSha256": "8287a1b2229e05eb41859f073e18e6c52c60a778f2f5e6881070fe51b79407fe",
+      "ffmpegVersion": "9.0.1",
+      "license": "GPL-3.0-or-later",
+      "executable": true
+    },
+    "x86_64-unknown-linux-gnu": {
+      "filename": "ffmpeg-x86_64-unknown-linux-gnu",
+      "sha256": "771831e48242e0dfb9640a73dabbf29c6d2188bcf217f65909c9e2567696e180",
+      "upstream": "https://github.com/BtbN/FFmpeg-Builds",
+      "fetchUrl": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-31-13-27/ffmpeg-n9.0.1-11-ge47273f4d9-linux64-gpl-9.0.tar.xz",
+      "archiveSha256": "182c1b509720e939bb47bfb47dc29cc0c298640401128e3dce8627d10707eb5a",
+      "ffmpegVersion": "n9.0.1-11-ge47273f4d9",
+      "license": "GPL-3.0-or-later",
+      "executable": true
+    },
+    "aarch64-unknown-linux-gnu": {
+      "filename": "ffmpeg-aarch64-unknown-linux-gnu",
+      "sha256": "b29645560116ab4934c077ac1d2daf570078a0edd034c0b89654151463e200cf",
+      "upstream": "https://github.com/BtbN/FFmpeg-Builds",
+      "fetchUrl": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-31-13-27/ffmpeg-n9.0.1-11-ge47273f4d9-linuxarm64-gpl-9.0.tar.xz",
+      "archiveSha256": "e2dd447c8a47849c5812d87e54a47b20ae0f3603d38989440f4a5fe1af8755b1",
+      "ffmpegVersion": "n9.0.1-11-ge47273f4d9",
+      "license": "GPL-3.0-or-later",
+      "executable": true
+    }
+  }
+}

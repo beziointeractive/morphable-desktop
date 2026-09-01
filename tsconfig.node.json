@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    // The build config runs under Node, not a browser, and had no target at
+    // all — so it was checked against ES3 defaults and rejected ordinary
+    // iteration over a Map. Matched to the application's target rather than
+    // raised further, so both are checked against the same language level.
+    "target": "ES2020",
+    "lib": ["ES2020"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["vite.config.ts", "vitest.config.ts"]
+}
