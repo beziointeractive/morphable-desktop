@@ -813,6 +813,9 @@ fn the_extension_is_read_the_way_the_filesystem_reads_it() {
 
 #[test]
 fn a_remembered_project_grants_the_folder_it_sits_in() {
+    // The Windows spelling only means this where `\` is a separator; on
+    // POSIX it is one component with no grandparent, and refusing is right.
+    #[cfg(windows)]
     assert!(is_grantable_project(Path::new(r"C:\Users\x\p.mrp")));
     assert!(is_grantable_project(Path::new("/home/x/p.mrp")));
 }
@@ -847,9 +850,12 @@ fn a_startup_grant_does_not_honour_the_save_dialogs_bare_name() {
 #[test]
 fn a_remembered_project_deep_in_a_tree_is_still_grantable() {
     // Structurally fine; whether it exists is asked at the call site.
+    #[cfg(windows)]
     assert!(is_grantable_project(Path::new(
         r"C:\Users\x\.ssh\id_rsa.mrp"
     )));
+    // The same tree, spelled the way a POSIX filesystem reads it.
+    assert!(is_grantable_project(Path::new("/home/x/.ssh/id_rsa.mrp")));
 }
 
 #[test]
@@ -1104,8 +1110,13 @@ fn repairing_a_repaired_name_changes_nothing_further() {
 fn a_read_target_is_refused_rather_than_repaired() {
     // Nothing to repair: the file has to exist under the name given, and
     // inventing another only changes which missing file is reported.
-    assert!(reject_unusable_name(std::ffi::OsStr::new("aux.mp4")).is_err());
-    assert!(reject_unusable_name(std::ffi::OsStr::new("in:hidden.mp4")).is_err());
+    // Refusal is the Windows rule only — see paths.rs: off-Windows a colon,
+    // a trailing dot and a reserved stem are names the user is entitled to.
+    #[cfg(windows)]
+    {
+        assert!(reject_unusable_name(std::ffi::OsStr::new("aux.mp4")).is_err());
+        assert!(reject_unusable_name(std::ffi::OsStr::new("in:hidden.mp4")).is_err());
+    }
     assert!(reject_unusable_name(std::ffi::OsStr::new("frames.mp4")).is_ok());
 }
 

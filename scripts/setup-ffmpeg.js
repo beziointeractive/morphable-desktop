@@ -168,7 +168,11 @@ function extractArchive(archivePath, extractDir) {
   // even with `--force-local` set — that flag only disables the inference for
   // `-f` — so the extraction directory is passed as `cwd` instead of `-C`,
   // sidestepping the parser entirely rather than fighting it twice.
-  const tarArgs = ['--force-local', '-xf'];
+  //
+  // Windows only, though. macOS ships a bsdtar that rejects `--force-local`
+  // outright, and a POSIX temp path (/tmp/..., /var/folders/...) never
+  // contains a colon, so there is nothing there for the flag to disarm.
+  const tarArgs = process.platform === 'win32' ? ['--force-local', '-xf'] : ['-xf'];
   const lower = archivePath.toLowerCase();
   if (lower.endsWith('.tar.xz') || lower.endsWith('.tar.gz') || lower.endsWith('.tgz')) {
     execFileSync('tar', [...tarArgs, archivePath], { cwd: extractDir, stdio: 'inherit' });
