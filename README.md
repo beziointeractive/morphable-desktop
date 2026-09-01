@@ -1,7 +1,5 @@
 <p align="center">
-  <picture>
-    <img alt="Morphable Banner" src="assets/banner.jpg" width="100%" style="border-radius: 8px;" />
-  </picture>
+  <img src="assets/app.png" alt="Morphable" width="140" />
 </p>
 
 <p align="center">
@@ -9,16 +7,13 @@
   <a href="https://github.com/beziointeractive/morphable-desktop/releases"><img alt="Download for Windows, macOS or Linux" src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux-161616?style=flat&labelColor=0392FD" /></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0"><img alt="Licence GPLv3" src="https://img.shields.io/badge/Licence-GPLv3-161616?style=flat&labelColor=0392FD" /></a>
   <a href="https://github.com/beziointeractive/morphable-desktop/actions/workflows/audit.yml"><img alt="Audit Status" src="https://img.shields.io/github/actions/workflow/status/beziointeractive/morphable-desktop/audit.yml?style=flat&label=Audit&labelColor=0392FD&color=161616" /></a>
-  <a href="#quick-start"><img alt="Tests" src="https://img.shields.io/badge/Tests-2000%2B%20passing-161616?style=flat&labelColor=0392FD" /></a>
-  <a href="#tech-stack"><img alt="Built with Tauri 2" src="https://img.shields.io/badge/Built%20with-Tauri%202-161616?style=flat&labelColor=0392FD" /></a>
 </p>
 
 <div align="center">
   <strong>
-  <h2>Simple motion made free for Everyone, Everything</h2><br /><br />
+  <h2>Simple motion made free for Everyone, Everything</h2><br />
   <img src="assets/ui.png" alt="Morphable editor" width="100%" />
-  <br />
-  </strong>
+  </strong><br /><br />
 Morphable is a free editor built for complex yet simple motion design.<br/> Draw shapes, import assets, build timelines, and export at any resolution.
 </div>
 

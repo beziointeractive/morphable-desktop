@@ -86,11 +86,46 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # `bundle.externalBin` makes tauri-build validate the sidecar's presence
+      # in the build script, so even `cargo test` fails without
+      # `src-tauri/bin/ffmpeg-<target-triple>`. That path is gitignored, and
+      # the frontend job only gets it because `yarn install` runs the
+      # postinstall hook — which this job's dependency-free setup never does.
+      # The script fetches the pinned archive and verifies every digest
+      # against scripts/ffmpeg-provenance.json, so this is the same verified
+      # supply chain a release build uses, not a convenience shortcut.
+      #
+      # Cached, keyed on the manifest: a digest bump changes the key and
+      # forces a fresh download, while every other run restores the sidecar
+      # and merely re-verifies it.
+      - name: Cache FFmpeg sidecar
+        uses: actions/cache@v4
+        with:
+          path: src-tauri/bin
+          key: ffmpeg-sidecar-${{ runner.os }}-${{ hashFiles('scripts/ffmpeg-provenance.json') }}
+
+      - name: Install FFmpeg sidecar
+        shell: bash
+        run: |
+          if compgen -G "src-tauri/bin/ffmpeg-*" > /dev/null; then
+            echo "Sidecar restored from cache — re-verifying against the manifest."
+            node scripts/setup-ffmpeg.js --verify
+          else
+            node scripts/setup-ffmpeg.js
+          fi
+
       - name: Install Linux webview dependencies
         if: matrix.platform == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.0-dev libgtk-3-dev \
+          # 4.1, not 4.0: ubuntu-latest (24.04) dropped the 4.0 package, and
+          # Tauri 2 links against the 4.1 API — the deb bundle already
+          # declares `libwebkit2gtk-4.1-0` as its runtime dependency.
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
             libayatana-appindicator3-dev librsvg2-dev
 
       - name: Run security boundary tests
