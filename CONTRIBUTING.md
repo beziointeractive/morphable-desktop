@@ -73,6 +73,6 @@ Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
 2. Make the change, with tests.
 3. Verify the three commands above pass.
 4. Open a pull request describing what changed and why. Link the issue.
-5. Accept the ICLA or CCLA if you have not already.
+5. Accept the ICLA or CCLA if you have not already. If you experience any technical issues with the automated signature registry, contact oss@morphable.video.
 
 Review may be slow. The project has one maintainer.
