@@ -27,7 +27,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-13
+          # Intel macOS is hashed on the arm64 runner because release.yml
+          # builds it there too, macos-13 having been retired. The header's
+          # rationale is unchanged by that: the point is to exercise the fetch
+          # path the release will run, and this is now that path.
+          - platform: macos-latest
             target: x86_64-apple-darwin
           - platform: macos-latest
             target: aarch64-apple-darwin

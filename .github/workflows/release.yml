@@ -73,18 +73,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # One native runner per (platform, architecture), so every artefact
-          # is built on the machine architecture it ships for — the failure
-          # this matrix exists to avoid was a sidecar named after the wrong
-          # machine. fail-fast stays off so one broken arch cannot hide the
-          # others; the first run of a new arch is watched, not trusted.
+          # One job per (platform, architecture), with the target always named
+          # explicitly rather than inferred from the host — the failure this
+          # matrix exists to avoid was a sidecar named after the wrong machine.
+          # fail-fast stays off so one broken arch cannot hide the others; the
+          # first run of a new arch is watched, not trusted.
           #
           # Built alone, macos-latest is arm64 only, so Intel machines were
           # told there was no update and could never leave the version they
-          # were installed with. Both Apple architectures build for real now,
-          # and the universal artefact is gone with the special case that
-          # produced it.
-          - platform: macos-13
+          # were installed with. Naming both Apple targets fixes that, and the
+          # universal artefact is gone with the special case that produced it.
+          #
+          # Intel macOS cross-compiles from the arm64 runner instead of taking
+          # a macos-13 host of its own, because that image was retired. The job
+          # did not fail when it went: it queued, for a runner that no longer
+          # exists, while the other five published a release that looked
+          # complete and a latest.json with no darwin-x86_64 entry in it.
+          # macos-latest is the one macOS label that cannot be retired out from
+          # under this file, the Apple SDK carries both slices, and
+          # setup-ffmpeg.js resolves the sidecar from --target ahead of the
+          # host — so Intel is a target flag now rather than a second machine.
+          - platform: macos-latest
             target: x86_64-apple-darwin
             args: --target x86_64-apple-darwin
           - platform: macos-latest
